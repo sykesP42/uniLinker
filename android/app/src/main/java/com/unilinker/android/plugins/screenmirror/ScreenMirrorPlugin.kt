@@ -42,15 +42,9 @@ class ScreenMirrorPlugin : IPlugin {
     override suspend fun initialize(context: IPluginContext): Boolean {
         this.context = context
 
-        context.ui.registerTab(
-            PluginTab(
-                pluginId = id,
-                title = name,
-                icon = icon,
-                content = { ScreenMirrorTab(plugin = this) },
-            )
-        )
-
+        // No tab UI: the legacy WebRTC-viewer screen (ScreenMirrorTab) was
+        // removed — direct-RTP (DirectRtpActivity) is the only receiver UI.
+        // The plugin class stays for programmatic/experimental use.
         return true
     }
 
