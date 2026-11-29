@@ -31,6 +31,11 @@ public partial class MainViewModel : ObservableObject
     public MainViewModel()
     {
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+        // The tablet can switch transports at runtime (/ulp/transport POST
+        // rewrites settings.json and fires this) — refresh the Settings
+        // ComboBox on the UI thread instead of showing a stale value.
+        UniLinker.Core.TransportChoice.Changed += () =>
+            _dispatcherQueue.TryEnqueue(() => Settings.RefreshTransportFromDisk());
         Dashboard = new();
         Devices = new();
         Share = new();

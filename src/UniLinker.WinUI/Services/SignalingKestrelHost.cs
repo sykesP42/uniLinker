@@ -167,15 +167,15 @@ public sealed class SignalingKestrelHost : IDisposable
                     return Results.Json(new { applied = "", error = "unknown mode" }, jsonOpts);
                 }
                 // tile-hq is a Tile variant (quality 92 ladder), not a mode.
-                DirectRtpTransport.Mode = mode == "tile-hq" ? "tile" : mode;
-                DirectRtpTransport.TileQualityBase = mode == "tile-hq" ? 92 : 82;
+                DirectRtpTransport.Mode = TransportChoice.ToMode(mode);
+                DirectRtpTransport.TileQualityBase = TransportChoice.QualityBase(mode);
 
                 // Persist: settings.json read-modify-write (TransportIndex:
                 // 0 = rtx, 1 = sipsorcery).
                 var settingsPath = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                     "uniLinker", "settings.json");
-                int transportIndex = mode switch { "auto" => 0, "sipsorcery" => 1, "rtx" => 2, "tile" => 3, _ => 3 };
+                int transportIndex = TransportChoice.ToIndex(mode);
                 try
                 {
                     var raw = File.Exists(settingsPath)
@@ -187,9 +187,12 @@ public sealed class SignalingKestrelHost : IDisposable
                         dict[prop.Name] = prop.Value.Clone();
                     }
                     dict["TransportIndex"] = transportIndex;
+                    dict["TileQualityBase"] = DirectRtpTransport.TileQualityBase;
+                    dict["TileQualityBase"] = DirectRtpTransport.TileQualityBase;
                     var opts = new System.Text.Json.JsonSerializerOptions { WriteIndented = true };
                     File.WriteAllText(settingsPath,
                         System.Text.Json.JsonSerializer.Serialize(dict, opts));
+                    TransportChoice.NotifyChanged();
                 }
                 catch (Exception pex)
                 {

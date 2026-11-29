@@ -211,13 +211,17 @@
                 <TextBlock Text="{Binding Loc.TransportModeDesc}"
                            Style="{StaticResource DescriptionTextStyle}"
                            FontSize="12"/>
+                <!-- Vocabulary mirrors the tablet's 解码方式 chips exactly
+                     (TransportChoice: 0=auto,1=sipsorcery,2=rtx,3=tile,
+                     4=tile-hq) so both ends speak the same five names. -->
                 <ComboBox SelectedIndex="{Binding Settings.TransportIndex, Mode=TwoWay}"
                           HorizontalAlignment="Stretch"
                           MinHeight="36">
-                    <x:String>自动（推荐 · USB→Tile 低延迟 / WiFi→SIPSorcery）</x:String>
-                    <x:String>SIPSorcery（H264 硬解 · 稳定高画质）</x:String>
-                    <x:String>Native RTX（H264 硬解 · 自研管线 + NACK）</x:String>
-                    <x:String>Tile（JPEG 软解 · 最低延迟）</x:String>
+                    <x:String>自动推荐（USB→Tile / WiFi→H264）</x:String>
+                    <x:String>Tile · 极速（JPEG 软解 · 最低延迟）</x:String>
+                    <x:String>Tile · 高画质（q92 · 码率 ~1.5×）</x:String>
+                    <x:String>H264 硬解 · SIPSorcery（稳定高画质）</x:String>
+                    <x:String>H264 硬解 · Native RTX（自研管线 + NACK）</x:String>
                 </ComboBox>
             </StackPanel>
 

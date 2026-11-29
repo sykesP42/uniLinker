@@ -22,7 +22,15 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private int _defaultResolution = 0; // 0: 1080p, 1: 2K, 2: 4K
     [ObservableProperty] private int _defaultFps = 0;        // 0: 30fps, 1: 60fps
     [ObservableProperty] private int _defaultBitrate = 1;    // 0: 10M, 1: 15M, 2: 20M
-    [ObservableProperty] private int _transportIndex = 1;    // 0: Native RTX, 1: SIPSorcery (stable default)
+    [ObservableProperty] private int _transportIndex = 1;    // TransportChoice: 0=auto, 1=sipsorcery, 2=rtx, 3=tile, 4=tile-hq
+    [ObservableProperty] private int _tileQualityBase = 82;  // tile-hq ladder base (survives restarts now)
+
+    /// <summary>The tablet can switch transports at runtime (/ulp/transport
+    /// POST rewrites settings.json and fires TransportChoice.Changed) —
+    /// refresh from disk instead of showing a stale ComboBox until restart.</summary>
+    public void RefreshTransportFromDisk() => LoadSettings();
+
+    partial void OnTileQualityBaseChanged(int value) => MarkDirty();
 
     [ObservableProperty] private int _languageIndex = 0; // 0: English, 1: 中文
 
@@ -101,6 +109,7 @@ public partial class SettingsViewModel : ObservableObject
                     LanguageIndex = settings.LanguageIndex;
                     ThemeIndex = settings.ThemeIndex;
                     TransportIndex = settings.TransportIndex;
+                    TileQualityBase = settings.TileQualityBase;
                 }
             }
 
@@ -156,7 +165,8 @@ public partial class SettingsViewModel : ObservableObject
                 DefaultFps = DefaultFps,
                 DefaultBitrate = DefaultBitrate,
                 LanguageIndex = LanguageIndex,
-                TransportIndex = TransportIndex
+                TransportIndex = TransportIndex,
+                TileQualityBase = TileQualityBase
             };
 
             Directory.CreateDirectory(Path.GetDirectoryName(_configPath)!);
@@ -291,7 +301,11 @@ internal class AppSettings
     public int DefaultFps { get; set; } = 0;
     public int DefaultBitrate { get; set; } = 1;
     public int LanguageIndex { get; set; } = 0;
-    /// <summary>Direct-RTP transport: 0 = Native RTX, 1 = SIPSorcery
-    /// (stable default), 2 = Tile.</summary>
+    /// <summary>Direct-RTP transport via TransportChoice:
+    /// 0=auto, 1=sipsorcery, 2=rtx, 3=tile, 4=tile-hq.</summary>
     public int TransportIndex { get; set; } = 1;
+
+    /// <summary>Tile quality ladder base (82 normal / 92 tile-hq) —
+    /// persisted so the tablet's 高画质 choice survives a restart.</summary>
+    public int TileQualityBase { get; set; } = 82;
 }

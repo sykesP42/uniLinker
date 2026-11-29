@@ -231,15 +231,11 @@ public partial class App : Application
                         _ => ElementTheme.Default
                     };
                     ApplyTheme(_currentTheme);
-                    // Direct-RTP transport by core stack: sipsorcery | rtx.
-                    UniLinker.Plugin.Sdk.DirectRtpTransport.Mode = settings.TransportIndex switch
-                    {
-                        0 => "auto",
-                        1 => "sipsorcery",
-                        2 => "rtx",
-                        3 => "tile",
-                        _ => "auto"
-                    };
+                    // Direct-RTP transport via the shared vocabulary
+                    // (0=auto,1=sipsorcery,2=rtx,3=tile,4=tile-hq).
+                    var transportChoice = UniLinker.Core.TransportChoice.FromIndex(settings.TransportIndex);
+                    UniLinker.Plugin.Sdk.DirectRtpTransport.Mode = UniLinker.Core.TransportChoice.ToMode(transportChoice);
+                    UniLinker.Plugin.Sdk.DirectRtpTransport.TileQualityBase = settings.TileQualityBase;
                 }
             }
             catch
@@ -270,8 +266,12 @@ public partial class App : Application
     internal class AppSettings
     {
         public int ThemeIndex { get; set; }
-        /// <summary>Direct-RTP transport: 0 = Native RTX, 1 = SIPSorcery, 2 = Tile.</summary>
+        /// <summary>Direct-RTP transport via TransportChoice:
+        /// 0=auto, 1=sipsorcery, 2=rtx, 3=tile, 4=tile-hq.</summary>
         public int TransportIndex { get; set; } = 0; // auto (recommended default)
+        /// <summary>Tile quality ladder base (82 normal / 92 tile-hq) —
+        /// persisted so the tablet's 高画质 choice survives a restart.</summary>
+        public int TileQualityBase { get; set; } = 82;
     }
 }
 
