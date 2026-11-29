@@ -195,12 +195,12 @@ fun HudDashboard(
                 Text(
                     label,
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelSmall,
                     color = TextTertiary,
                 )
                 Text(
                     value,
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.labelSmall,
                     color = color,
                 )
             }

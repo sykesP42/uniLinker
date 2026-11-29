@@ -881,7 +881,7 @@ fun DirectRtpScreen(
                     .padding(8.dp)
                     .background(Color(0x99000000))
                     .padding(horizontal = 6.dp, vertical = 2.dp),
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                style = com.unilinker.android.ui.theme.NumericReadout,
                 color = Color.White,
             )
         }
@@ -896,7 +896,15 @@ fun DirectRtpScreen(
             onToggle = { ballExpanded = !ballExpanded },
         )
 
-        if (ballExpanded) {
+        androidx.compose.animation.AnimatedVisibility(
+            visible = ballExpanded,
+            enter = androidx.compose.animation.fadeIn(
+                androidx.compose.animation.core.tween(100)) +
+                    androidx.compose.animation.slideInVertically(
+                        androidx.compose.animation.core.tween(100)) { it / 24 },
+            exit = androidx.compose.animation.fadeOut(
+                androidx.compose.animation.core.tween(100)),
+        ) {
             fun switchTransport(mode: String) {
                 transportMode = mode
                 val c = client

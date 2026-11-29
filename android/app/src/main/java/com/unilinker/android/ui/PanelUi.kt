@@ -143,6 +143,13 @@ fun FloatingBall(
     var offsetY by remember { mutableStateOf(initialOffsetY.toFloat()) }
     var lastTouch by remember { mutableLongStateOf(0L) }
     var dimmed by remember { mutableStateOf(false) }
+    // Smooth the idle dim instead of snapping (the only ball animation —
+    // everything else stays deliberately instant).
+    val ballAlpha by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (dimmed) 0.20f else 0.55f,
+        animationSpec = androidx.compose.animation.core.tween(150),
+        label = "ballDimAlpha",
+    )
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -160,8 +167,8 @@ fun FloatingBall(
                 .size(52.dp)
                 .clip(CircleShape)
                 .background(
-                    if (dimmed) TextTertiary.copy(alpha = 0.20f)
-                    else TextSecondary.copy(alpha = 0.55f)
+                    (if (dimmed) TextTertiary else TextSecondary)
+                        .copy(alpha = ballAlpha)
                 )
                 // Tap and drag as SEPARATE pointer inputs: a tap toggles the
                 // panel, a drag moves the ball. (An earlier single
@@ -340,9 +347,9 @@ fun FloatingPanel(
                 ) {
                     @Suppress("UNUSED_EXPRESSION")
                     sampleTick
-                    Text("%2.0f fps".format(liveFps), style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = TextPrimary)
-                    Text("%4.1f Mbps".format(liveMbps), style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = TextPrimary)
-                    Text("丢包 %4.1f%%".format(liveLossPct), style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = TextSecondary)
+                    Text("%2.0f fps".format(liveFps), style = MaterialTheme.typography.labelSmall, color = TextPrimary)
+                    Text("%4.1f Mbps".format(liveMbps), style = MaterialTheme.typography.labelSmall, color = TextPrimary)
+                    Text("丢包 %4.1f%%".format(liveLossPct), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                 }
             }
 
@@ -579,12 +586,12 @@ private fun DiagRow(label: String, value: String, color: Color) {
         Text(
             label,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.labelSmall,
             color = TextTertiary,
         )
         Text(
             value,
-            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.labelSmall,
             color = color,
         )
     }
@@ -750,7 +757,7 @@ private fun ChaosSlider(label: String, unit: String, value: Int, min: Float, max
         )
         Text(
             "$value$unit",
-            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.labelSmall,
             color = TextSecondary,
             modifier = Modifier.width(52.dp),
         )

@@ -9,16 +9,20 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.unilinker.android.R
 
 /**
- * UniLinker Industrial Theme
+ * UniLinker Industrial Theme — the SINGLE design-language source.
  *
- * 极简工业风设计系统：
  * - 暖灰基调 + 铜金色功能色
- * - JetBrains Mono 字体（技术感）
- * - 统一 4.dp 微圆角
- * - 无装饰元素
+ * - JetBrains Mono 数字/读数（真等宽 + tnum 内建，OFL 许可，随 APK 打包）
+ * - 圆角三级 4/8/12；间距四级 4/8/12/16
+ * - 无装饰元素；状态色仅用于告警
+ *
+ * Everything user-facing reads from HERE (tokens or MaterialTheme) — no
+ * per-file inline sp/radius/alpha decisions.
  */
 
 // ═══════════════════════════════════════════════════════════════
@@ -48,11 +52,20 @@ val StatusError = Color(0xFFE85D4C)         // 暖红 - 错误
 val StatusWarning = Color(0xFFD4A84B)       // 琥珀金 - 等待
 val StatusSuccess = Color(0xFF7BA05B)       // 苔藓绿 - 成功
 
-private val IndustrialColorScheme = darkColorScheme(
+/** The shared alpha vocabulary — replaces ten ad-hoc copy(alpha=…) values. */
+object SurfaceAlpha {
+    const val PANEL = 0.96f         // 面板底
+    const val CARD = 0.92f          // 卡片底
+    const val HUD = 0.67f           // HUD 悬浮底
+    const val DIM = 0.40f           // 悬浮球闲置变暗
+    const val CHIP_SELECTED_BG = 0.15f
+}
+
+val IndustrialColorScheme = darkColorScheme(
     // Primary
     primary = Copper,
     onPrimary = OnCopper,
-    primaryContainer = Copper.copy(alpha = 0.15f),
+    primaryContainer = Copper.copy(alpha = SurfaceAlpha.CHIP_SELECTED_BG),
     onPrimaryContainer = TextPrimary,
 
     // Secondary
@@ -86,27 +99,42 @@ private val IndustrialColorScheme = darkColorScheme(
 )
 
 // ═══════════════════════════════════════════════════════════════
-// TYPOGRAPHY: JetBrains Mono
+// TYPOGRAPHY: JetBrains Mono (real, bundled) for readouts
 // ═══════════════════════════════════════════════════════════════
+
+/** JetBrains Mono (OFL). Readouts/HUD numbers/diagnostics — real tabular
+ *  monospace, tnum baked in. UI prose stays on the platform sans. */
+val JetBrainsMono = FontFamily(
+    Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
+    Font(R.font.jetbrains_mono_medium, FontWeight.Medium),
+    Font(R.font.jetbrains_mono_bold, FontWeight.Bold),
+)
+
+/** Numeric readout style: tnum + mono baked in — replaces the 8 inline
+ *  fontFeatureSettings="tnum" patches. */
+val NumericReadout = TextStyle(
+    fontFamily = JetBrainsMono,
+    fontWeight = FontWeight.Medium,
+    fontSize = 13.sp,
+    fontFeatureSettings = "tnum",
+    letterSpacing = 0.sp,
+)
 
 private val IndustrialTypography = Typography(
     // 标题：Bold，不大
     headlineLarge = TextStyle(
-        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         letterSpacing = 0.sp,
         color = TextPrimary
     ),
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
         fontSize = 16.sp,
         letterSpacing = 0.sp,
         color = TextPrimary
     ),
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         letterSpacing = 0.sp,
@@ -115,21 +143,18 @@ private val IndustrialTypography = Typography(
 
     // 标题组件
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         letterSpacing = 0.sp,
         color = TextPrimary
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         letterSpacing = 0.sp,
         color = TextPrimary
     ),
     titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
         letterSpacing = 0.sp,
@@ -138,14 +163,12 @@ private val IndustrialTypography = Typography(
 
     // 正文
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         letterSpacing = 0.sp,
         color = TextPrimary
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp,
@@ -153,32 +176,34 @@ private val IndustrialTypography = Typography(
         color = TextPrimary
     ),
     bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         letterSpacing = 0.sp,
         color = TextSecondary
     ),
 
-    // 标签
+    // 标签：数字/读数类走 JetBrains Mono（tnum 内建）
     labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = JetBrainsMono,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
+        fontFeatureSettings = "tnum",
         letterSpacing = 0.5.sp,
         color = TextSecondary
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = JetBrainsMono,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
+        fontFeatureSettings = "tnum",
         letterSpacing = 0.5.sp,
         color = TextTertiary
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = JetBrainsMono,
         fontWeight = FontWeight.Normal,
         fontSize = 10.sp,
+        fontFeatureSettings = "tnum",
         letterSpacing = 0.5.sp,
         color = TextTertiary
     )
@@ -200,18 +225,22 @@ fun UniLinkerTheme(
 }
 
 // ═══════════════════════════════════════════════════════════════
-// DESIGN CONSTANTS
+// DESIGN CONSTANTS: the ONLY spacing/radius/motion vocabulary
 // ═══════════════════════════════════════════════════════════════
 
 object IndustrialDesign {
-    // 圆角：统一 4.dp（几乎直角）
-    const val CORNER_RADIUS = 4
+    // 间距四级（4/8/12/16/24）——旧 2/5/6/9/10/14/18 一律就近归档
+    val SP_XS = 4.dp
+    val SP_S = 8.dp
+    val SP_M = 12.dp
+    val SP_L = 16.dp
+    val SP_XL = 24.dp
 
-    // 间距
-    const val SPACING_UNIT = 8          // 基础单位
-    const val SPACING_ELEMENT = 8       // 元素间距
-    const val SPACING_ZONE = 16         // 区内间距
-    const val SPACING_EDGE = 16         // 边缘边距
+    // 圆角三级（4/8/12）+ 胶囊/圆
+    val R_SHARP = 4.dp
+    val R_ROUND = 8.dp
+    val R_CARD = 12.dp
+    val R_FULL = 100.dp
 
     // 字号区间
     const val FONT_SIZE_MIN = 10
