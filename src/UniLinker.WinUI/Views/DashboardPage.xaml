@@ -18,12 +18,13 @@
                            FontSize="14"/>
             </StackPanel>
 
-            <!-- Status Banner -->
+            <!-- Status Banner: severity follows the REAL server state -->
             <InfoBar
+                x:Name="ServerOnlineBar"
                 Severity="Success"
                 IsOpen="True"
                 IsClosable="False"
-                Title="{Binding Loc.SystemReady}"
+                Title="{Binding Loc.ServerOnline}"
                 Margin="0,0,0,8">
                 <InfoBar.Content>
                     <TextBlock Text="{Binding DeviceInfo, Mode=OneWay}"
@@ -31,6 +32,14 @@
                                Margin="0,4,0,0"/>
                 </InfoBar.Content>
             </InfoBar>
+            <InfoBar
+                x:Name="ServerOfflineBar"
+                Severity="Error"
+                IsOpen="False"
+                IsClosable="False"
+                Title="Server Offline"
+                Message="The signaling server is not listening - restart the app or check the port."
+                Margin="0,0,0,8"/>
 
             <!-- Stats Cards Grid -->
             <Grid ColumnSpacing="16" RowSpacing="16">

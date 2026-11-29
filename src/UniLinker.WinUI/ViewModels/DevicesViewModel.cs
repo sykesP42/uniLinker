@@ -123,23 +123,16 @@ public partial class DevicesViewModel : ObservableObject
             : loc.ScanningForDevices;
     }
 
+    // The fake 2-second Scan was removed: discovery is passive mDNS via
+    // Platform.StartAsync() and the list updates on DeviceFound/Lost events.
+    // Discovery is passive mDNS via Platform.StartAsync(); the list updates
+    // on DeviceFound/Lost events. The old Scan button ran a 2-second fake
+    // delay and did nothing.
     [RelayCommand]
-    private void StartScan()
+    private void RefreshDeviceList()
     {
-        IsScanning = true;
-        StatusMessage = LocalizationService.Instance.ScanningForDevices;
-
-        // Discovery is already running in background via Platform.StartAsync()
-        // Just show scanning state briefly
-        Task.Run(async () =>
-        {
-            await Task.Delay(2000);
-            _dispatcherQueue.TryEnqueue(() =>
-            {
-                IsScanning = false;
-                UpdateStatus();
-            });
-        });
+        StatusMessage = "";
+        UpdateStatus();
     }
 
     [RelayCommand]

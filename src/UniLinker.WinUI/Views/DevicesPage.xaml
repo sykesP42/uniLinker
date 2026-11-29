@@ -35,14 +35,7 @@
                          Text="{Binding Devices.SearchText, Mode=TwoWay}"
                          Width="240"
                          VerticalAlignment="Center"/>
-                <Button Command="{Binding Devices.StartScanCommand}"
-                        Style="{StaticResource AccentButtonStyle}"
-                        VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE721;" FontSize="14"/>
-                        <TextBlock Text="{Binding Loc.Scan}"/>
-                    </StackPanel>
-                </Button>
+
             </StackPanel>
         </Grid>
 
@@ -145,7 +138,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="&#xE77B;" FontSize="14"
                                                   Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"/>
-                                        <TextBlock Text="{Binding DataContext.Loc.Connect, ElementName=DeviceGridView}"/>
+                                        <TextBlock Text="打开接收页"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
@@ -189,7 +182,7 @@
                          VerticalAlignment="Center"/>
 
                 <Button Grid.Column="3"
-                        Content="{Binding Loc.Connect}"
+                        Content="打开接收页"
                         Command="{Binding Devices.ConnectManualCommand}"
                         Style="{StaticResource AccentButtonStyle}"
                         VerticalAlignment="Center"/>

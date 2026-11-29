@@ -18,7 +18,7 @@
         <Border
             Grid.Row="0"
             x:Name="TitleBarBorder"
-            Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+            Background="Transparent">
             <Grid Padding="16,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -173,18 +173,21 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Status indicator -->
+                                <!-- Status indicator (color driven by the
+                                     REAL server state in code-behind) -->
                                 <Border
+                                    x:Name="StatusDot"
                                     Grid.Column="0"
                                     Width="10"
                                     Height="10"
-                                    Background="{ThemeResource SystemFillColorSuccessBrush}"
+                                    Background="{StaticResource OkGreenBrush}"
                                     CornerRadius="5"
                                     VerticalAlignment="Center"/>
 
                                 <!-- Status text -->
                                 <StackPanel Grid.Column="1" Spacing="2">
                                     <TextBlock
+                                        x:Name="StatusTitleText"
                                         Text="{Binding Loc.ServerOnline}"
                                         FontWeight="Medium"
                                         FontSize="12"
@@ -200,10 +203,10 @@
 
                         <!-- Compact status (visible when pane is collapsed) -->
                         <Border
-                            x:Name="CompactStatus"
+                            x:Name="CompactStatusDot"
                             Width="36"
                             Height="36"
-                            Background="{ThemeResource SystemFillColorSuccessBrush}"
+                            Background="{StaticResource OkGreenBrush}"
                             CornerRadius="18"
                             Visibility="Collapsed"
                             HorizontalAlignment="Center"

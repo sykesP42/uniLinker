@@ -25,6 +25,13 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
 
+        // Copper industrial theme: Mica backdrop + dark default (the
+        // backdrop reads through the transparent content root).
+        this.SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop()
+        {
+            Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt,
+        };
+
         // Configure custom title bar
         ConfigureTitleBar();
 
@@ -37,7 +44,6 @@ public sealed partial class MainWindow : Window
             services.Bridge,
             services.Platform.Context.Discovery);
 
-        App.Services.Navigation.Initialize(ContentFrame);
 
         // Navigate to Dashboard on load
         ContentFrame.Navigate(typeof(DashboardPage), ViewModel);
@@ -67,6 +73,20 @@ public sealed partial class MainWindow : Window
 
     private void OnShareAnimationTick(object? sender, object e)
     {
+        // Truthful server status: the dots/text follow the REAL signaling
+        // state (they used to be permanently green regardless of failure).
+        try
+        {
+            var running = ViewModel.Dashboard.IsServerRunning;
+            var brush = running
+                ? (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["OkGreenBrush"]
+                : (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["ErrRedBrush"];
+            if (StatusDot != null) StatusDot.Background = brush;
+            if (CompactStatusDot != null) CompactStatusDot.Background = brush;
+            if (StatusTitleText != null)
+                StatusTitleText.Text = running ? ViewModel.Dashboard.ServerStatus : "Server Offline";
+        }
+        catch { }
         if (ShareIndicatorTransform != null)
         {
             _shareAnimationState = !_shareAnimationState;
@@ -159,8 +179,8 @@ public sealed partial class MainWindow : Window
         if (ExpandedStatus != null)
             ExpandedStatus.Visibility = isPaneOpen ? Visibility.Visible : Visibility.Collapsed;
 
-        if (CompactStatus != null)
-            CompactStatus.Visibility = isPaneOpen ? Visibility.Collapsed : Visibility.Visible;
+        if (CompactStatusDot != null)
+            CompactStatusDot.Visibility = isPaneOpen ? Visibility.Collapsed : Visibility.Visible;
 
         // Update share status visibility
         UpdateShareStatus();
